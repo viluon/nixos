@@ -93,6 +93,11 @@ delib.module {
           enableBashIntegration = true;
           enableZshIntegration = true;
           nix-direnv.enable = true;
+          stdlib = ''
+            direnv_layout_dir() {
+              echo "${config.xdg.cacheHome}/direnv/layouts/$(sha1sum <<< "$PWD" | head -c40)"
+            }
+          '';
         };
       }
     )

@@ -17,6 +17,7 @@ delib.module {
       btrfs-assistant
       cliphist
       compsize
+      libnotify
       networkmanager
       pavucontrol
       playerctl

@@ -26,6 +26,7 @@ delib.module {
             cat = "bat";
             find = "fd";
             glr = "git pull --rebase";
+            gpfs = "git for-each-ref --format='%(refname:short)' --merged HEAD --no-merged origin/HEAD refs/heads | xargs --no-run-if-empty git push --force-with-lease --force-if-includes --atomic origin";
             grep = "rg";
             gsh = "git show --ext-diff";
             jc = "just compile";

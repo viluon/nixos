@@ -31,11 +31,11 @@
     build_message() {
       local link_key=$1 url=$2 additions=$3 deletions=$4
       local prefix="please (ping me to :pair-review: pair) review"
-      local smol_tag="" slop_tag="" grug_tag=""
+      local smol_tag="" provenance_tag grug_tag=""
       if is_smol "$additions" "$deletions"; then smol_tag=" the :smol-cat-is-smol: smol"; fi
-      if has_copilot_coauthor "$url"; then slop_tag=" :ai-slop:"; fi
+      if has_copilot_coauthor "$url"; then provenance_tag=" :ai-slop:"; else provenance_tag=" :honest-work:"; fi
       if [ "$deletions" -gt "$additions" ]; then grug_tag=":grug:"; fi
-      printf '%s%s%s [%s](%s) %s:super-please::super-please::super-please:' "$prefix" "$smol_tag" "$slop_tag" "$link_key" "$url" "$grug_tag"
+      printf '%s%s%s [%s](%s) %s:super-please::super-please::super-please:' "$prefix" "$smol_tag" "$provenance_tag" "$link_key" "$url" "$grug_tag"
     }
 
     send_clipboard() { printf '%s' "$1" | wl-copy || fail "failed to write to clipboard"; }

@@ -7,7 +7,7 @@ delib.module {
       enable = true;
       git = {
         enable = true;
-        diffToolMode = true;
+        mode = "both";
       };
       options.override = "*.mill:Scala";
     };

@@ -13,9 +13,7 @@ delib.module {
       DefaultTasksAccounting = true;
     };
 
-    systemd.user.extraConfig = ''
-      DefaultTimeoutStopSec=20s
-    '';
+    systemd.user.settings.Manager.DefaultTimeoutStopSec = "20s";
 
     systemd.oomd = {
       enable = true;

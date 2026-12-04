@@ -20,6 +20,11 @@ delib.module {
     hardware.uinput.enable = true;
     services.kanata = {
       enable = true;
+      package = pkgs.kanata.overrideAttrs (old: {
+        postInstall = old.postInstall + ''
+          rm -r $out/lib
+        '';
+      });
       keyboards.framework.config = ''
         (defsrc
           esc

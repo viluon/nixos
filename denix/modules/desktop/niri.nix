@@ -38,6 +38,7 @@ delib.module {
     hardware.i2c.enable = true;
     fonts.packages = [ pkgs.maple-mono.NF-CN ];
     security.pam.services.hyprlock.enable = true;
+    systemd.user.services.niri-flake-polkit.enable = false;
 
     home-manager.sharedModules = [
       (
@@ -104,8 +105,6 @@ delib.module {
             Restart = "on-failure";
             RestartSec = 1;
           };
-
-          systemd.user.services.niri-flake-polkit.Service.Enable = false;
 
           systemd.user.services.polkit-gnome-authentication-agent-1 = {
             Unit = {

@@ -21,7 +21,6 @@ delib.module {
       networkmanager
       pavucontrol
       playerctl
-      polkit_gnome
       wl-clipboard
       xwayland-run
       xwayland-satellite

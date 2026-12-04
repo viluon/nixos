@@ -9,15 +9,15 @@
       url = "github:junegunn/fzf-git.sh";
       flake = false;
     };
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     niri-blur.url = "github:niri-wm/niri";
     niri.url = "github:sodiboo/niri-flake/very-refactor";
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix4vscode.url = "github:nix-community/nix4vscode";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    stylix.url = "github:nix-community/stylix/release-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    stylix.url = "github:nix-community/stylix/release-26.11";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     xhmm.url = "github:schuelermine/xhmm";
     xwayland-satellite-unstable.url = "github:Supreeeme/xwayland-satellite";

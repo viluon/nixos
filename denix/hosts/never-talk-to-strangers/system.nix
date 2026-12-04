@@ -10,7 +10,7 @@
     }
   ];
 
-  services.journald.extraConfig = "SystemMaxUse=256M";
+  services.journald.settings.Journal.SystemMaxUse = "256M";
 
   system.stateVersion = "26.05";
 }

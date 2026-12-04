@@ -24,9 +24,7 @@
     };
   };
 
-  services.phpfpm.pools.grocy.phpOptions = ''
-    session.upload_progress.enabled = Off
-  '';
+  services.phpfpm.pools.grocy.phpOptions."session.upload_progress.enabled" = "Off";
 
   systemd.tmpfiles.rules = [ "Z ${config.services.grocy.dataDir} - grocy nginx - -" ];
 }

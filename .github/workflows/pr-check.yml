@@ -120,8 +120,11 @@ jobs:
       - name: write report
         env:
           HOST: ${{ matrix.host }}
+          HOST_COUNT: ${{ strategy.job-total }}
           SUMMARY_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}#summary-${{ job.check_run_id }}
         run: |
+          comment_budget=60000
+          diff_budget=$(( comment_budget / HOST_COUNT ))
           vulns=$(sed -nE 's/^([0-9]+) derivations with active advisories$/\1/p' vulns.txt)
           if [ ! -f diff.txt ]; then
             change="no baseline"
@@ -137,8 +140,14 @@ jobs:
             if [ "$change" != unchanged ] && [ -f diff.txt ]; then
               echo
               echo '```'
-              cat diff.txt
-              echo '```'
+              if [ "$(wc -c < diff.txt)" -le "$diff_budget" ]; then
+                cat diff.txt
+                echo '```'
+              else
+                head -c "$diff_budget" diff.txt | sed '$d'
+                echo '```'
+                echo "Diff truncated, see the [full diff]($SUMMARY_URL)."
+              fi
             fi
             echo "</details>"
           } > "report/$HOST.md"
@@ -148,6 +157,11 @@ jobs:
             echo '```'
             cat vulns.txt
             echo '```'
+            if [ -f diff.txt ]; then
+              echo '```'
+              cat diff.txt
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: upload report

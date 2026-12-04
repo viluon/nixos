@@ -66,6 +66,7 @@ delib.module {
             in
             {
               enable = true;
+              package = pkgs.vicinae.override { withLocalAI = false; };
               systemd.enable = true;
               settings.keybinds.toggle-action-panel = "control+.";
               extensions = builtins.map mkLocalExtension extensionNames;

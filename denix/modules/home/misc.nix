@@ -62,7 +62,7 @@ delib.module {
     };
 
     programs.k9s.enable = true;
-    programs.claude-code.enable = true;
+    programs.claude-code.enable = host.codingFeatured;
 
     home.sessionVariables = {
       DFT_PARSE_ERROR_LIMIT = "300";

@@ -616,6 +616,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "rust-overlay": "rust-overlay",
         "stylix": "stylix",
         "treefmt-nix": "treefmt-nix",
         "xhmm": "xhmm",
@@ -625,16 +626,15 @@
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
-          "xwayland-satellite-unstable",
-          "nixpkgs"
+          "nixpkgs-unstable"
         ]
       },
       "locked": {
-        "lastModified": 1769222645,
-        "narHash": "sha256-gu6oZ86zLudBZMq8LL1qdtYt/S69GV5keQVXdvBrVSU=",
+        "lastModified": 1796353221,
+        "narHash": "sha256-tKpgnniZzHs0eu/1P+dvZ2admRcLS/nXtul1D0QUlgg=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "22da29e7f3d8cff75009cbbcf992c7cb66920cfd",
+        "rev": "1928353e39033deab9c4e158c48ece41258878ce",
         "type": "github"
       },
       "original": {
@@ -845,7 +845,9 @@
         "nixpkgs": [
           "nixpkgs-unstable"
         ],
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": [
+          "rust-overlay"
+        ]
       },
       "locked": {
         "lastModified": 1796393091,

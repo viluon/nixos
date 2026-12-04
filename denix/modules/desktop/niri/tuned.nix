@@ -1,11 +1,10 @@
 { pkgs
 , hostname
-, niri
+, inputs
 , ...
 }:
 let
-  rust-overlay = niri.inputs."xwayland-satellite-unstable".inputs."rust-overlay".overlays.default;
-  rust-nightly-pkgs = pkgs.extend rust-overlay;
+  rust-nightly-pkgs = pkgs.extend inputs.rust-overlay.overlays.default;
   rust-nightly = rust-nightly-pkgs."rust-bin".selectLatestNightlyWith (toolchain: toolchain.minimal);
   rust-nightly-platform = pkgs.makeRustPlatform {
     cargo = rust-nightly;

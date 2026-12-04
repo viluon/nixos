@@ -182,7 +182,7 @@ delib.host {
           openssl
           pkg-config
           qbittorrent
-          texlive.combined.scheme-full
+          texliveFull
 
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.amd-epp-tool
         ];

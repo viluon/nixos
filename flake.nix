@@ -17,6 +17,7 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    rust-overlay.url = "github:oxalica/rust-overlay";
     stylix.url = "github:nix-community/stylix/release-26.11";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     xhmm.url = "github:schuelermine/xhmm";
@@ -35,9 +36,13 @@
     };
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
     nix4vscode.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs-unstable";
     stylix.inputs.nixpkgs.follows = "nixpkgs";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
-    xwayland-satellite-unstable.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    xwayland-satellite-unstable.inputs = {
+      nixpkgs.follows = "nixpkgs-unstable";
+      rust-overlay.follows = "rust-overlay";
+    };
   };
 
   outputs =

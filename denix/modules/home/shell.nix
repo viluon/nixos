@@ -19,7 +19,10 @@ delib.module {
       betweenIntegrationsAndAliases = 1050;
     in
     {
-      home.packages = scripts ++ [ pkgs.starship-pr-ci ];
+      home.packages = scripts ++ [
+        pkgs.secretctl
+        pkgs.starship-pr-ci
+      ];
 
       programs.zsh = {
         initContent = lib.mkOrder betweenIntegrationsAndAliases ''

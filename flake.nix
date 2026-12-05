@@ -104,6 +104,7 @@
             packages = [
               config.treefmt.build.wrapper
               pkgs.just
+              pkgs.nix-output-monitor
               pkgs.nvd
             ] ++ (builtins.attrValues config.treefmt.build.programs);
 

@@ -1,3 +1,7 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+to-nom := "--log-format internal-json -v |& nom --json"
+
 # list recipes
 default:
     just --list
@@ -6,28 +10,28 @@ format:
     treefmt
 
 check:
-    nix flake check -L
+    nix flake check -L {{to-nom}}
 
 build:
-    nice -n 19 ionice -c 3 nix build -L .#nixosConfigurations.$(hostname).config.system.build.toplevel
+    nice -n 19 ionice -c 3 nom build -L .#nixosConfigurations.$(hostname).config.system.build.toplevel
 
 # build & apply on the next boot
 boot:
-    sudo nice -n 19 ionice -c 3 nixos-rebuild boot -L --flake .
+    sudo nice -n 19 ionice -c 3 nixos-rebuild boot -L --flake . {{to-nom}}
 
 diff: build
     nvd diff /run/booted-system result
 
 # build & apply now and on the next boot
 switch:
-    sudo nice -n 19 ionice -c 3 nixos-rebuild switch -L --flake .
+    sudo nice -n 19 ionice -c 3 nixos-rebuild switch -L --flake . {{to-nom}}
 
 # build & apply but only for now
 test:
-    sudo nixos-rebuild test -L --flake $(pwd)
+    sudo nixos-rebuild test -L --flake $(pwd) {{to-nom}}
 
 build-vm:
-    nixos-rebuild build-vm -L --flake .
+    nixos-rebuild build-vm -L --flake . {{to-nom}}
 
 run-vm: build-vm
     result/bin/run-$(hostname)-vm

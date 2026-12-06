@@ -1,7 +1,7 @@
 { pkgs }:
 pkgs.writeShellApplication {
   name = "nix-profile-diff";
-  runtimeInputs = with pkgs; [ nix perl git coreutils ];
+  runtimeInputs = with pkgs; [ nix gnused git coreutils ];
   text = ''
     set -euo pipefail
 
@@ -25,6 +25,6 @@ pkgs.writeShellApplication {
       --profile "$profile_dir/profile"
 
     nix profile diff-closures --profile "$profile_dir/profile" \
-      | perl -pe 's/\e\[[0-9;]*m(?:\e\[K)?//g'
+      | sed 's/\x1b\[[0-9;]*[mK]//g'
   '';
 }

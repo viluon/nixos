@@ -8,6 +8,9 @@ let
   diffsImagesInline = host.isLaptop;
   kittyImagePlaceholder = "10EEEE";
   difftOptions.override = "*.mill:Scala";
+  rowColumnDiacritics = pkgs.runCommand "rowcolumn-diacritics" { } ''
+    grep -o '^[0-9A-F]\+' ${pkgs.kitty.src}/gen/rowcolumn-diacritics.txt >$out
+  '';
   diffDispatch = pkgs.writeShellApplication {
     name = "git-diff-dispatch";
     runtimeInputs = [
@@ -15,11 +18,11 @@ let
       pkgs.difftastic
       pkgs.file
       pkgs.imagemagick
-      pkgs.kitty
-      pkgs.perl
     ];
     text = ''
       difft_options=(${lib.escapeShellArgs (lib.cli.toCommandLineGNU { } difftOptions)})
+      placeholder_codepoint=${kittyImagePlaceholder}
+      diacritics_file=${rowColumnDiacritics}
       ${builtins.readFile ./git-diff-dispatch.sh}
     '';
   };

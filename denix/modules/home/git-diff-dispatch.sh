@@ -29,43 +29,55 @@ can_show_graphics() {
 }
 
 render_comparison() {
-  local old=$1 new=$2 out=$3
+  local old=$1 new=$2 out=$3 height=1024
   if [[ $old == /dev/null ]]; then
-    magick "${new}[0]" "$out"
+    magick "${new}[0]" -resize "x$height>" "$out"
   elif [[ $new == /dev/null ]]; then
-    magick "${old}[0]" "$out"
+    magick "${old}[0]" -resize "x$height>" "$out"
   elif have_same_dimensions "$old" "$new"; then
     magick "${old}[0]" "${new}[0]" \
       \( -clone 0,1 -compose difference -composite -alpha off -level 0,25% \) \
-      -compose over -resize x1024 -bordercolor none -border 8 +append "$out"
+      -compose over -resize "x$height" -bordercolor none -border 8 +append "$out"
   else
-    magick "${old}[0]" "${new}[0]" -resize x1024 -bordercolor none -border 8 +append "$out"
+    magick "${old}[0]" "${new}[0]" -resize "x$height" -bordercolor none -border 8 +append "$out"
   fi
 }
 
+transmit_past_pager() {
+  local image=$1 id=$2 cols=$3 rows=$4 chunks i more
+  local keys="a=T,U=1,f=100,q=2,i=$id,c=$cols,r=$rows,"
+  mapfile -t chunks < <(base64 --wrap=4096 "$image")
+  for i in "${!chunks[@]}"; do
+    more=$((i + 1 < ${#chunks[@]}))
+    printf "\e_G%sm=%d;%s\e\\\\" "$keys" "$more" "${chunks[i]}"
+    keys=
+  done >/dev/tty
+}
+
+print_placeholders() {
+  local id=$1 cols=$2 rows=$3 row rest diacritics LC_ALL=C.UTF-8
+  local id_as_colour="$((id >> 16 & 255));$((id >> 8 & 255));$((id & 255))"
+  mapfile -t diacritics <"$diacritics_file"
+  printf -v rest "%$((cols - 1))s" ''
+  rest=${rest// /\\U$placeholder_codepoint}
+  for ((row = 0; row < rows; row++)); do
+    printf "\e[38;2;%sm\\U$placeholder_codepoint\\U${diacritics[row]}\\U${diacritics[0]}$rest\e[39m\n" "$id_as_colour"
+  done
+}
+
 show_inline() {
-  local cols rows wpx hpx
-  read -r cols rows wpx hpx < <(perl -e '
-    use constant TIOCGWINSZ => 0x5413;
-    open my $tty, "<", "/dev/tty" or die;
-    ioctl($tty, TIOCGWINSZ, my $ws = "\0" x 8) or die;
-    my ($r, $c, $x, $y) = unpack "S4", $ws;
-    print "$c $r $x $y\n"')
-  ((cols && rows && wpx && hpx)) || return 0
-  magick "$1" -resize "${wpx}x$((hpx / 2))>" "$1"
-  # Pagers mangle APC escapes and drop colon-form SGR at line breaks, but the colour encodes the image ID.
-  kitten icat --unicode-placeholder --transfer-mode=memory --stdin=no --align=left \
-    --use-window-size "$cols,$rows,$wpx,$hpx" "$1" |
-    perl -0777 -ne '
-      open my $tty, ">", "/dev/tty" or die;
-      print $tty $& while /\e_G.*?\e\\/gs;
-      s/\e_G.*?\e\\//gs;
-      tr/\r//d;
-      my ($image_colour) = /\e\[38:([\d:]+)m/ or die;
-      $image_colour =~ tr/:/;/;
-      s/\e\[(?:38:[\d:]+|39)m//g;
-      s/^(.+)$/\e[38;${image_colour}m$1\e[39m/mg;
-      print'
+  local image=$1 term_rows term_cols max_rows width height cols rows id
+  local cell_height_per_width=2
+  read -r term_rows term_cols < <(stty size </dev/tty)
+  max_rows=$((term_rows / 2))
+  ((max_rows && term_cols)) || return 0
+  read -r width height < <(magick identify -format '%w %h' "$image")
+  cols=$(((max_rows * cell_height_per_width * width + height - 1) / height))
+  ((cols > term_cols)) && cols=$term_cols
+  rows=$(((cols * height + cell_height_per_width * width - 1) / (cell_height_per_width * width)))
+  id=$(((RANDOM << 9 ^ RANDOM) | 1))
+  transmit_past_pager "$image" "$id" "$cols" "$rows"
+  print_placeholders "$id" "$cols" "$rows"
 }
 
 diff_images() {

@@ -1,0 +1,27 @@
+layout(binding = 0) uniform sampler3D velocity;
+layout(binding = 1) uniform sampler3D original;
+layout(binding = 2) uniform sampler3D forward;
+layout(binding = 3) uniform sampler3D backward;
+layout(binding = 0, rgba16f) uniform writeonly image3D target;
+
+void main() {
+  ivec3 face = ivec3(gl_GlobalInvocationID);
+  if (any(greaterThan(face, gridSize))) {
+    return;
+  }
+  vec4 corrected = texelFetch(forward, face, 0) + 0.5 * (texelFetch(original, face, 0) - texelFetch(backward, face, 0));
+  for (int axis = 0; axis < 3; axis++) {
+    vec3 position = vec3(face) + 0.5 - 0.5 * vec3(pickAxis(axis));
+    vec3 departure = position - timeStep * sampleVelocity(velocity, position) / cellSize;
+    ivec3 base = ivec3(floor(departure - 0.5 + 0.5 * vec3(pickAxis(axis))));
+    float lowest = 1e9, highest = -1e9;
+    for (int corner = 0; corner < 8; corner++) {
+      ivec3 texel = clamp(base + ivec3(corner & 1, (corner >> 1) & 1, corner >> 2), ivec3(0), gridSize);
+      float value = texelFetch(original, texel, 0)[axis];
+      lowest = min(lowest, value);
+      highest = max(highest, value);
+    }
+    corrected[axis] = clamp(corrected[axis], lowest, highest);
+  }
+  imageStore(target, face, corrected);
+}

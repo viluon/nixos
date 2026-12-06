@@ -1,0 +1,11 @@
+layout(binding = 0) uniform sampler3D coarseSolution;
+layout(binding = 0, r32f) uniform image3D solution;
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  float correction = texture(coarseSolution, (vec3(cell) + 0.5) / vec3(gridSize)).x;
+  imageStore(solution, cell, imageLoad(solution, cell) + vec4(correction));
+}

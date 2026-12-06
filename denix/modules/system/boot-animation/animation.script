@@ -1,0 +1,29 @@
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+for (i = 0; i < intro_count; i++)
+  frames[i] = Image("intro-" + i + ".png");
+for (i = 0; i < loop_count; i++)
+  frames[intro_count + i] = Image("loop-" + i + ".png");
+
+flame.sprite = Sprite(frames[0]);
+flame.sprite.SetPosition(
+  Window.GetWidth() / 2 - frames[0].GetWidth() / 2,
+  Window.GetHeight() / 2 - frames[0].GetHeight() / 2,
+  0
+);
+flame.tick = 0;
+
+fun pick_frame (tick) {
+  elapsed_frames = Math.Int(tick / refreshes_per_frame);
+  if (elapsed_frames < intro_count)
+    return elapsed_frames;
+  return intro_count + (elapsed_frames - intro_count) % loop_count;
+}
+
+fun advance_flame () {
+  flame.tick++;
+  flame.sprite.SetImage(frames[pick_frame(flame.tick)]);
+}
+
+Plymouth.SetRefreshFunction(advance_flame);

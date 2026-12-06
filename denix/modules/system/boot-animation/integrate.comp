@@ -1,0 +1,39 @@
+layout(binding = 0) uniform sampler3D scalars;
+layout(binding = 1) uniform sampler3D reaction;
+layout(binding = 0, rgba32f) uniform writeonly image2D emission;
+
+const vec3 CONE_COLOUR = vec3(0.13, 0.45, 1.00);
+const vec3 MANTLE_COLOUR = vec3(0.16, 0.14, 1.00);
+const vec3 PRODUCT_COLOUR = vec3(0.22, 0.12, 0.80);
+const vec3 SOOT_COLOUR = vec3(1.00, 0.50, 0.00);
+const float CONE_GLOW = 0.09;
+const float MANTLE_GLOW = 0.10;
+const float PRODUCT_GLOW = 0.006;
+const float SOOT_GLOW = 25.0;
+const float SOOT_OPACITY = 60.0;
+const float STEADY_SOOT_SHARE = 0.15;
+const float IGNITION_SOOT_SHARE = 0.7;
+const float SOOT_FADE = 0.4;
+const float SOOTING_ONSET_RATE = 4.78;
+const float SOOTING_FULL_RATE = 6.22;
+
+void main() {
+  ivec2 column = ivec2(gl_GlobalInvocationID.xy);
+  if (any(greaterThanEqual(column, gridSize.xy))) {
+    return;
+  }
+  float sinceIgnition = max(time - IGNITION_TIME, 0.0);
+  float sootShare = STEADY_SOOT_SHARE + IGNITION_SOOT_SHARE * exp(-sinceIgnition / SOOT_FADE);
+  vec3 light = vec3(0.0);
+  for (int depth = 0; depth < gridSize.z; depth++) {
+    ivec3 cell = ivec3(column, depth);
+    vec4 rates = texelFetch(reaction, cell, 0);
+    float temperature = texelFetch(scalars, cell, 0).w;
+    float soot = sootShare * smoothstep(SOOTING_ONSET_RATE, SOOTING_FULL_RATE, rates.y);
+    vec3 mantleGlow = mix(MANTLE_COLOUR * MANTLE_GLOW, SOOT_COLOUR * SOOT_GLOW, soot);
+    vec3 emitted = CONE_COLOUR * CONE_GLOW * rates.x + mantleGlow * rates.y
+                 + PRODUCT_COLOUR * PRODUCT_GLOW * temperature * temperature * temperature;
+    light = light * exp(-SOOT_OPACITY * soot * cellSize) + emitted * cellSize;
+  }
+  imageStore(emission, column, vec4(light, 1.0));
+}

@@ -1,0 +1,30 @@
+layout(binding = 0) uniform sampler3D velocity;
+layout(binding = 1) uniform sampler3D pressure;
+layout(binding = 0, rgba16f) uniform writeonly image3D projectedVelocity;
+
+float fetchPressure(ivec3 cell, ivec3 inside) {
+  return isInsideGrid(cell) ? texelFetch(pressure, cell, 0).x : -texelFetch(pressure, inside, 0).x;
+}
+
+void main() {
+  ivec3 face = ivec3(gl_GlobalInvocationID);
+  if (any(greaterThan(face, gridSize))) {
+    return;
+  }
+  vec4 u = texelFetch(velocity, face, 0);
+  for (int axis = 0; axis < 3; axis++) {
+    if (!isFaceInsideGrid(face, axis) || isNozzleFace(face, axis)) {
+      continue;
+    }
+    if (isWallFace(face, axis)) {
+      u[axis] = 0.0;
+      continue;
+    }
+    ivec3 below = face - pickAxis(axis);
+    u[axis] -= (fetchPressure(face, below) - fetchPressure(below, face)) / cellSize;
+    if (axis == 1 && face.y == gridSize.y) {
+      u[axis] = max(u[axis], 0.0);
+    }
+  }
+  imageStore(projectedVelocity, face, u);
+}

@@ -1,0 +1,18 @@
+layout(binding = 0) uniform sampler3D velocity;
+layout(binding = 1) uniform sampler3D source;
+layout(binding = 0, rgba16f) uniform writeonly image3D target;
+uniform float direction;
+
+void main() {
+  ivec3 face = ivec3(gl_GlobalInvocationID);
+  if (any(greaterThan(face, gridSize))) {
+    return;
+  }
+  vec4 advected = vec4(0.0);
+  for (int axis = 0; axis < 3; axis++) {
+    vec3 position = vec3(face) + 0.5 - 0.5 * vec3(pickAxis(axis));
+    vec3 departure = position - direction * timeStep * sampleVelocity(velocity, position) / cellSize;
+    advected[axis] = sampleVelocityComponent(source, departure, axis);
+  }
+  imageStore(target, face, advected);
+}

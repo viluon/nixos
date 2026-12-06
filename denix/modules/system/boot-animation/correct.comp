@@ -1,0 +1,22 @@
+layout(binding = 0) uniform sampler3D velocity;
+layout(binding = 1) uniform sampler3D original;
+layout(binding = 2) uniform sampler3D forward;
+layout(binding = 3) uniform sampler3D backward;
+layout(binding = 0, rgba16f) uniform writeonly image3D target;
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  vec3 departure = vec3(cell) - timeStep * sampleVelocity(velocity, vec3(cell) + 0.5) / cellSize;
+  ivec3 base = ivec3(floor(departure));
+  vec4 lowest = vec4(1e9), highest = vec4(-1e9);
+  for (int corner = 0; corner < 8; corner++) {
+    vec4 value = texelFetch(original, clampCell(base + ivec3(corner & 1, (corner >> 1) & 1, corner >> 2)), 0);
+    lowest = min(lowest, value);
+    highest = max(highest, value);
+  }
+  vec4 corrected = texelFetch(forward, cell, 0) + 0.5 * (texelFetch(original, cell, 0) - texelFetch(backward, cell, 0));
+  imageStore(target, cell, clamp(corrected, lowest, highest));
+}

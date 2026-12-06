@@ -1,0 +1,20 @@
+layout(binding = 0) uniform sampler3D rightHandSide;
+layout(binding = 1) uniform sampler3D solution;
+layout(binding = 0, r32f) uniform writeonly image3D residual;
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  float centre = texelFetch(solution, cell, 0).x;
+  float laplacian = 0.0;
+  for (int i = 0; i < 6; i++) {
+    ivec3 neighbour = cell + ((i & 1) == 0 ? 1 : -1) * pickAxis(i >> 1);
+    if (isBehindWall(neighbour)) {
+      continue;
+    }
+    laplacian += (isInsideGrid(neighbour) ? texelFetch(solution, neighbour, 0).x : -centre) - centre;
+  }
+  imageStore(residual, cell, vec4(texelFetch(rightHandSide, cell, 0).x - laplacian / (cellSize * cellSize)));
+}

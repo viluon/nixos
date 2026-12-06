@@ -6,6 +6,7 @@ delib.host {
   name = "nixboerse";
   type = "laptop";
   features = [ "coding" "gaming" "monitoring" ];
+  cpu.tune = "tigerlake";
 
   homeManagerSystem = "x86_64-linux";
 

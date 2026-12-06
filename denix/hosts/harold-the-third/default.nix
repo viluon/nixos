@@ -2,6 +2,7 @@
 delib.host {
   name = "harold-the-third";
   type = "laptop";
+  cpu.tune = "coffeelake";
 
   homeManagerSystem = "x86_64-linux";
 

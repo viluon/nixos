@@ -1,0 +1,17 @@
+{ rust-overlay, target, tune }:
+final: prev:
+let
+  rust-nightly = (prev.extend rust-overlay.overlays.default).rust-bin.selectLatestNightlyWith (toolchain: toolchain.minimal);
+  rust-nightly-platform = final.makeRustPlatform {
+    cargo = rust-nightly;
+    rustc = rust-nightly;
+  };
+in
+{
+  tuneRustPackage = package:
+    (package.override { rustPlatform = rust-nightly-platform; }).overrideAttrs (old: {
+      env = old.env or { } // {
+        RUSTFLAGS = prev.lib.trim "${old.env.RUSTFLAGS or ""} -Ctarget-cpu=${target} -Ztune-cpu=${tune}";
+      };
+    });
+}

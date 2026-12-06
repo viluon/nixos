@@ -52,16 +52,11 @@
     , ...
     }:
     flake-parts.lib.mkFlake { inherit inputs; } (
-      { withSystem, flake-parts-lib, ... }:
       let
-        inherit (flake-parts-lib) importApply;
-        amd-epp-tool-module = importApply ./packages/amd-epp-tool.nix { inherit withSystem; };
-
         systems = [ "x86_64-linux" ];
       in
       {
         imports = [
-          amd-epp-tool-module
           inputs.flake-root.flakeModule
           inputs.treefmt-nix.flakeModule
         ];
@@ -71,7 +66,7 @@
         flake.packages = nixpkgs.lib.genAttrs systems (system:
           let pkgs = nixpkgs.legacyPackages.${system}.extend (import ./packages);
           in {
-            linux-entra-sso = pkgs.linux-entra-sso;
+            inherit (pkgs) amd-epp-tool linux-entra-sso;
           }
         );
 

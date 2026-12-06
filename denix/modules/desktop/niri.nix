@@ -106,6 +106,22 @@ delib.module {
             RestartSec = 1;
           };
 
+          systemd.user.services.swaybg = {
+            Unit = {
+              Description = "Wallpaper";
+              After = [ "graphical-session.target" ];
+              PartOf = [ "graphical-session.target" ];
+            };
+
+            Service = {
+              ExecStart = "${lib.getExe pkgs.swaybg} --image ${config.stylix.image} --mode fill";
+              Restart = "on-failure";
+              RestartSec = 1;
+            };
+
+            Install.WantedBy = [ "graphical-session.target" ];
+          };
+
           systemd.user.services.polkit-gnome-authentication-agent-1 = {
             Unit = {
               Description = "polkit-gnome-authentication-agent-1";

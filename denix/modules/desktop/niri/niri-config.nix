@@ -35,11 +35,8 @@ with config.lib.niri.actions; {
     };
   };
 
-  spawn-at-startup = [
-    { argv = [ "swaybg" "--image" config.stylix.image "--mode" "fill" ]; }
-  ]
-  ++ lib.optional osConfig.myconfig.editors.idea.enable { argv = [ "idea-terminals" ]; }
-  ++ lib.map (app: { argv = app.command; }) startupApps;
+  spawn-at-startup = lib.optional osConfig.myconfig.editors.idea.enable { argv = [ "idea-terminals" ]; }
+    ++ lib.map (app: { argv = app.command; }) startupApps;
 
   workspaces =
     lib.listToAttrs

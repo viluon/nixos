@@ -1,9 +1,12 @@
 { delib
+, host
 , lib
 , pkgs
 , ...
 }:
 let
+  diffsImagesInline = host.isLaptop;
+  kittyImagePlaceholder = "10EEEE";
   difftOptions.override = "*.mill:Scala";
   diffDispatch = pkgs.writeShellApplication {
     name = "git-diff-dispatch";
@@ -29,7 +32,7 @@ delib.module {
       enable = true;
       git = {
         enable = true;
-        mode = "difftool";
+        mode = if diffsImagesInline then "difftool" else "both";
       };
       options = difftOptions;
     };
@@ -38,10 +41,10 @@ delib.module {
       enable = true;
       lfs.enable = true;
       settings = {
-        # less escapes the private-use kitty image placeholder unless told it is printable.
-        core.pager = "LESSUTFCHARDEF=10EEEE:p less";
-        diff.external = lib.getExe diffDispatch;
         push.autoSetupRemote = true;
+      } // lib.optionalAttrs diffsImagesInline {
+        core.pager = "LESSUTFCHARDEF=${kittyImagePlaceholder}:p less";
+        diff.external = lib.getExe diffDispatch;
       };
       signing.signByDefault = true;
     };

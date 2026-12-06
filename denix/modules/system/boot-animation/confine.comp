@@ -1,0 +1,31 @@
+layout(binding = 0) uniform sampler3D vorticity;
+layout(binding = 1) uniform sampler3D scalars;
+layout(binding = 0, rgba16f) uniform writeonly image3D force;
+
+const float BUOYANCY = 6.0;
+const float CONFINEMENT = 8.0;
+
+float fetchVorticityMagnitude(ivec3 cell) {
+  return texelFetch(vorticity, clampCell(cell), 0).w;
+}
+
+vec3 computeConfinementForce(ivec3 cell) {
+  vec3 gradient = vec3(
+    fetchVorticityMagnitude(cell + ivec3(1, 0, 0)) - fetchVorticityMagnitude(cell - ivec3(1, 0, 0)),
+    fetchVorticityMagnitude(cell + ivec3(0, 1, 0)) - fetchVorticityMagnitude(cell - ivec3(0, 1, 0)),
+    fetchVorticityMagnitude(cell + ivec3(0, 0, 1)) - fetchVorticityMagnitude(cell - ivec3(0, 0, 1)));
+  float strength = length(gradient);
+  if (strength < 1e-5) {
+    return vec3(0.0);
+  }
+  return CONFINEMENT * cellSize * cross(gradient / strength, texelFetch(vorticity, cell, 0).xyz);
+}
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  float temperature = texelFetch(scalars, cell, 0).w;
+  imageStore(force, cell, vec4(computeConfinementForce(cell) + vec3(0.0, BUOYANCY * temperature, 0.0), 0.0));
+}

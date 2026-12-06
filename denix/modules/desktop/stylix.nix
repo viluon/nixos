@@ -11,7 +11,11 @@ delib.module {
       enable = true;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
       polarity = "dark";
-      image = "${pkgs.runCommand "wallpaper.png" { } "${pkgs.imagemagick}/bin/convert ${./stylix/wallpaper.webp} png:$out"}";
+      image = pkgs.runCommand "wallpaper.png" { nativeBuildInputs = [ pkgs.palettum ]; } ''
+        palettum palettify ${./stylix/wallpaper.webp} --output wallpaper.png --threads $NIX_BUILD_CORES \
+          --palette catppuccin --mapping smoothed --smooth-formula idw --smooth-strength 0.58 --diff-formula ciede2000
+        mv wallpaper.png $out
+      '';
 
       fonts = {
         monospace = {

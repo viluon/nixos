@@ -1,0 +1,16 @@
+layout(binding = 0) uniform sampler3D fineResidual;
+layout(binding = 0, r32f) uniform writeonly image3D coarseRightHandSide;
+layout(binding = 1, r32f) uniform writeonly image3D coarseSolution;
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  float sum = 0.0;
+  for (int child = 0; child < 8; child++) {
+    sum += texelFetch(fineResidual, 2 * cell + ivec3(child & 1, (child >> 1) & 1, child >> 2), 0).x;
+  }
+  imageStore(coarseRightHandSide, cell, vec4(sum / 8.0));
+  imageStore(coarseSolution, cell, vec4(0.0));
+}

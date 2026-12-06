@@ -1,0 +1,29 @@
+layout(binding = 0) uniform sampler3D scalars;
+layout(binding = 0, rgba16f) uniform writeonly image3D diffusedScalars;
+
+const float SPECIES_DIFFUSIVITY = 0.002;
+const float AMBIENT_HEAT_DIFFUSIVITY = 0.006;
+const float FLAME_HEAT_DIFFUSIVITY = 0.03;
+const float PREHEAT_FUEL = 0.05;
+
+vec4 fetchScalars(ivec3 cell) {
+  return texelFetch(scalars, clampCell(cell), 0);
+}
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  vec4 centre = fetchScalars(cell);
+  vec4 laplacian = -6.0 * centre;
+  for (int axis = 0; axis < 3; axis++) {
+    ivec3 offset = ivec3(0);
+    offset[axis] = 1;
+    laplacian += fetchScalars(cell + offset) + fetchScalars(cell - offset);
+  }
+  // Thickening the flame only in the fresh-gas preheat zone resolves the premixed front without blurring the plume.
+  float heatDiffusivity = mix(AMBIENT_HEAT_DIFFUSIVITY, FLAME_HEAT_DIFFUSIVITY, smoothstep(0.0, PREHEAT_FUEL, centre.x));
+  vec4 diffusivity = vec4(vec3(SPECIES_DIFFUSIVITY), heatDiffusivity);
+  imageStore(diffusedScalars, cell, max(centre + timeStep * diffusivity * laplacian / (cellSize * cellSize), 0.0));
+}

@@ -1,0 +1,58 @@
+layout(binding = 0) uniform sampler3D scalars;
+layout(binding = 0, rgba16f) uniform writeonly image3D updatedScalars;
+layout(binding = 1, rgba16f) uniform image3D reaction;
+
+const float IGNITION_ONSET = 0.16;
+const float IGNITION_FULL = 0.32;
+const float PREMIX_RATE = 55.0;
+const float MANTLE_RATE = 200.0;
+const float MANTLE_BASE_AIR = 0.05;
+const float PREMIX_HEAT = 0.9;
+const float MANTLE_HEAT = 0.6;
+const float RICHNESS = 0.6;
+const float COOLING_RATE = 2.5;
+const float RATE_SMOOTHING = 0.5;
+const float RIM_TEMPERATURE = 0.8;
+const float RIM_SPREAD_TIME = 0.12;
+
+float measureRimTemperature(vec3 p) {
+  float height = p.y - NOZZLE_EXIT_Y;
+  if (height > 2.0 * cellSize || abs(length(p.xz) - NOZZLE_RADIUS) > 1.5 * cellSize) {
+    return 0.0;
+  }
+  float azimuthGap = acos(clamp(dot(normalize(p.xz), normalize(IGNITER_POSITION.xz)), -1.0, 1.0));
+  return time > IGNITION_TIME + RIM_SPREAD_TIME * azimuthGap / radians(180.0) ? RIM_TEMPERATURE : 0.0;
+}
+
+void main() {
+  ivec3 cell = ivec3(gl_GlobalInvocationID);
+  if (!isInsideGrid(cell)) {
+    return;
+  }
+  vec3 p = locateCell(cell);
+  if (isNozzle(cell)) {
+    float bore = measureBoreFraction(p);
+    imageStore(updatedScalars, cell, vec4(bore, 0.0, bore, 0.0));
+    imageStore(reaction, cell, vec4(0.0));
+    return;
+  }
+  vec4 state = texelFetch(scalars, cell, 0);
+  float fuel = state.x, intermediate = state.y, nozzleGas = state.z, temperature = state.w;
+
+  float ignition = smoothstep(IGNITION_ONSET, IGNITION_FULL, temperature);
+  float premixBurnt = fuel * (1.0 - exp(-PREMIX_RATE * ignition * timeStep));
+  float air = clamp(1.0 - nozzleGas, 0.0, 1.0);
+  float mantleBurnt = intermediate * (1.0 - exp(-MANTLE_RATE * (air + MANTLE_BASE_AIR) * ignition * timeStep));
+  float heat = PREMIX_HEAT * premixBurnt + MANTLE_HEAT * mantleBurnt;
+
+  fuel -= premixBurnt;
+  intermediate += RICHNESS * premixBurnt - mantleBurnt;
+  temperature += heat;
+  temperature += measureSparkHeating(time) * timeStep * smoothstep(IGNITER_RADIUS, 0.0, length(p - IGNITER_POSITION));
+  temperature *= exp(-COOLING_RATE * timeStep);
+  temperature = max(temperature, measureRimTemperature(p));
+
+  imageStore(updatedScalars, cell, vec4(fuel, intermediate, nozzleGas, temperature));
+  vec4 rates = vec4(premixBurnt, mantleBurnt, heat, 0.0) / timeStep;
+  imageStore(reaction, cell, mix(rates, imageLoad(reaction, cell), RATE_SMOOTHING));
+}

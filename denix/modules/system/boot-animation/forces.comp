@@ -1,0 +1,38 @@
+layout(binding = 0) uniform sampler3D velocity;
+layout(binding = 1) uniform sampler3D force;
+layout(binding = 0, rgba16f) uniform writeonly image3D updatedVelocity;
+
+const float SPEED_LIMIT = 14.0;
+const float SPONGE_START = 0.75;
+const float SPONGE_RATE = 10.0;
+const float SIDE_SPONGE_WIDTH = 0.15;
+const float SIDE_SPONGE_RATE = 4.0;
+
+float measureSideSponge(ivec3 face) {
+  vec2 edge = min(vec2(face.xz), vec2(gridSize.xz - face.xz)) / vec2(gridSize.xz);
+  return 1.0 - smoothstep(0.0, SIDE_SPONGE_WIDTH, min(edge.x, edge.y));
+}
+
+void main() {
+  ivec3 face = ivec3(gl_GlobalInvocationID);
+  if (any(greaterThan(face, gridSize))) {
+    return;
+  }
+  vec4 u = texelFetch(velocity, face, 0);
+  for (int axis = 0; axis < 3; axis++) {
+    if (!isFaceInsideGrid(face, axis)) {
+      u[axis] = texelFetch(velocity, clamp(face, ivec3(0), gridSize - 1 + pickAxis(axis)), 0)[axis];
+    } else if (isNozzleFace(face, axis)) {
+      u[axis] = computeInflowVelocity(locateFace(face, axis))[axis];
+    } else if (isWallFace(face, axis)) {
+      u[axis] = 0.0;
+    } else {
+      ivec3 below = face - pickAxis(axis);
+      float push = 0.5 * (texelFetch(force, clampCell(face), 0)[axis] + texelFetch(force, clampCell(below), 0)[axis]);
+      u[axis] = clamp(u[axis] + timeStep * push, -SPEED_LIMIT, SPEED_LIMIT);
+      float topSponge = axis == 1 ? 0.0 : SPONGE_RATE * smoothstep(SPONGE_START, 1.0, float(face.y) / float(gridSize.y));
+      u[axis] *= exp(-timeStep * (topSponge + SIDE_SPONGE_RATE * measureSideSponge(face)));
+    }
+  }
+  imageStore(updatedVelocity, face, u);
+}

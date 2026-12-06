@@ -257,11 +257,7 @@ fzf-history-widget() {
 
   local alias_defs="$(alias -L 2>/dev/null)"
   local func_names="${(j: :)${(k)functions[(I)[^_]*]}}"
-  # Filter monitor: the zsh -c subprocess inherits the pipeline's TTY.
-  # With monitor, it opens /dev/tty and saves/restores terminal state,
-  # racing with fzf's MakeRaw() and sometimes resetting icrnl — which
-  # makes Enter (CR) arrive as LF, i.e. ctrl-j (= move down).
-  local parent_setopts="$(setopt | command grep -vxF monitor)"
+  local parent_setopts="$(setopt)"
 
   selected="$(
     {
@@ -273,7 +269,8 @@ fzf-history-widget() {
         printf '%s\000%s\000' "$num" "$cmd"
       done
     } |
-    zsh -c "
+    # setsid to remove any controlling tty, otherwise it races with fzf's raw mode
+    setsid -w zsh -c "
       for __opt in \${(f)5}; do setopt \$__opt 2>/dev/null; done
       $(functions __fzf_style_to_ansi __fzf_highlight_cmd)
       source \"\$1/zsh-syntax-highlighting.zsh\" 2>/dev/null || true

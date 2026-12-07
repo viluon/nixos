@@ -9,9 +9,10 @@ let
   };
 in
 {
-  tuneRustPackage = package:
+  tuneRustPackage = { optLevel }: package:
     (package.override { rustPlatform = rust-nightly-platform; }).overrideAttrs (old: {
       env = old.env or { } // {
+        CARGO_PROFILE_RELEASE_OPT_LEVEL = optLevel;
         RUSTFLAGS = prev.lib.trim "${old.env.RUSTFLAGS or ""} -Ctarget-cpu=${target} -Ztune-cpu=${tune}";
       };
     });

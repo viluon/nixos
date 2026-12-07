@@ -1,9 +1,9 @@
 final: prev:
 let
-  callRustPackage = path: final.tuneRustPackage (prev.callPackage path { });
+  callRustPackage = path: final.tuneRustPackage { optLevel = "s"; } (prev.callPackage path { });
 in
 {
-  tuneRustPackage = package: package;
+  tuneRustPackage = _: package: package;
 
   linux-entra-sso = prev.callPackage ./linux-entra-sso.nix { };
   amd-epp-tool = callRustPackage ./amd-epp-tool.nix;

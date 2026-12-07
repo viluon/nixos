@@ -12,7 +12,7 @@ delib.module {
 
     programs.niri = {
       enable = true;
-      package = pkgs.tuneRustPackage pkgs.niri-unstable;
+      package = pkgs.tuneRustPackage { optLevel = "3"; } pkgs.niri-unstable;
     };
 
     environment.systemPackages = with pkgs; [

@@ -8,6 +8,7 @@ delib.module {
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
     boot.plymouth.enable = true;
+    boot.kernelParams = [ "plymouth.use-simpledrm" ];
     services.fwupd.enable = true;
   };
 }

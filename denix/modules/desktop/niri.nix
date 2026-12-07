@@ -37,7 +37,10 @@ delib.module {
 
     hardware.i2c.enable = true;
     fonts.packages = [ pkgs.maple-mono.NF-CN ];
-    security.pam.services.hyprlock.enable = true;
+    security.pam.services.hyprlock = {
+      enable = true;
+      fprintAuth = false;
+    };
     systemd.user.services.niri-flake-polkit.enable = false;
 
     home-manager.sharedModules = [

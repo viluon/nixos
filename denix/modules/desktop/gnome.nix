@@ -16,6 +16,13 @@ delib.module {
       defaultSession = "niri";
     };
     services.desktopManager.gnome.enable = true;
+    nixpkgs.overlays = [
+      (_: prev: {
+        gnome-shell = prev.gnome-shell.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./gnome/fingerprint-login.patch ];
+        });
+      })
+    ];
 
     hardware.uinput.enable = true;
     services.kanata = {

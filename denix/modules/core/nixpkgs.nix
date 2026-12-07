@@ -6,7 +6,13 @@ delib.module {
     networking.hostName = myconfig.host.name;
 
     nixpkgs.config.allowUnfree = true;
-    nixpkgs.overlays = [ (import ../../../packages) ];
+    nixpkgs.overlays = [
+      (import ../../../packages)
+      (import ../../../packages/tune-rust.nix {
+        inherit (inputs) rust-overlay;
+        inherit (myconfig.host.cpu) target tune;
+      })
+    ];
 
     imports = [
       inputs.nix-index-database.nixosModules.nix-index

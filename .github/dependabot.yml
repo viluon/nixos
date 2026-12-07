@@ -22,3 +22,12 @@ updates:
           - '*'
     schedule:
       interval: daily
+  - package-ecosystem: cargo
+    directories:
+      - /packages/git-diff-dispatch/
+    groups:
+      cargo:
+        patterns:
+          - '*'
+    schedule:
+      interval: daily

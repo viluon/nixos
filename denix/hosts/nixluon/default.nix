@@ -3,6 +3,7 @@ delib.host {
   name = "nixluon";
   type = "laptop";
   features = [ "coding" "gaming" "monitoring" ];
+  cpu.tune = "znver5";
 
   homeManagerSystem = "x86_64-linux";
 
@@ -184,7 +185,7 @@ delib.host {
           qbittorrent
           texliveFull
 
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.amd-epp-tool
+          amd-epp-tool
         ];
       }
     )

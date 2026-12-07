@@ -9,6 +9,5 @@ libc = "0.2"
 nanoserde = { version = "0.2", default-features = false, features = ["std", "json"] }
 
 [profile.release]
-opt-level = "s"
 lto = true
 strip = true

@@ -20,6 +20,12 @@ inputs.denix.lib.configurations {
       args.enable = true;
       hosts.type.types = [ "laptop" "server" ];
       hosts.features.features = [ "coding" "gaming" "monitoring" ];
+      hosts.extraSubmodules = with inputs.denix.lib; [{
+        options.cpu = {
+          target = strOption "x86-64-v3";
+          tune = noDefault (strOption null);
+        };
+      }];
     })
   ];
 

@@ -10,7 +10,10 @@ delib.module {
   nixos.ifEnabled = {
     nixpkgs.overlays = [ niri.overlays.niri ];
 
-    programs.niri = import ./niri/tuned.nix helperArgs;
+    programs.niri = {
+      enable = true;
+      package = pkgs.tuneRustPackage { optLevel = "3"; } pkgs.niri-unstable;
+    };
 
     environment.systemPackages = with pkgs; [
       (import ./niri/idea-terminals.nix helperArgs)

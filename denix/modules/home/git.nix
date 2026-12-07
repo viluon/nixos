@@ -5,20 +5,8 @@
 }:
 let
   difftOptions.override = "*.mill:Scala";
-  diffDispatch = pkgs.writeShellApplication {
-    name = "git-diff-dispatch";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.difftastic
-      pkgs.file
-      pkgs.imagemagick
-      pkgs.kitty
-      pkgs.perl
-    ];
-    text = ''
-      difft_options=(${lib.escapeShellArgs (lib.cli.toCommandLineGNU { } difftOptions)})
-      ${builtins.readFile ./git-diff-dispatch.sh}
-    '';
+  diffDispatch = pkgs.git-diff-dispatch.override {
+    difftArgs = lib.cli.toCommandLineGNU { } difftOptions;
   };
 in
 delib.module {
@@ -38,8 +26,7 @@ delib.module {
       enable = true;
       lfs.enable = true;
       settings = {
-        # less escapes the private-use kitty image placeholder unless told it is printable.
-        core.pager = "LESSUTFCHARDEF=10EEEE:p less";
+        core.pager = "LESSUTFCHARDEF=${diffDispatch.kittyImagePlaceholder}:p less";
         diff.external = lib.getExe diffDispatch;
         push.autoSetupRemote = true;
       };

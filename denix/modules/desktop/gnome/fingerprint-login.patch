@@ -1,0 +1,13 @@
+diff --git a/js/gdm/authServicesLegacy.js b/js/gdm/authServicesLegacy.js
+--- a/js/gdm/authServicesLegacy.js
++++ b/js/gdm/authServicesLegacy.js
+@@ -414,9 +414,6 @@ export class AuthServicesLegacy extends AuthServices {
+     }
+ 
+     _connectFingerprintManager() {
+-        if (!this._reauthOnly)
+-            return;
+-
+         this._fingerprintManager = FingerprintManager.getFingerprintManager();
+         this._fingerprintManager.connectObject(
+             'reader-type-changed', () => this._onFingerprintChanged(),

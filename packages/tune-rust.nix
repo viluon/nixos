@@ -5,6 +5,7 @@ let
   rust-nightly-platform = final.makeRustPlatform {
     cargo = rust-nightly;
     rustc = rust-nightly;
+    stdenv = final.stdenvAdapters.useMoldLinker final.stdenv;
   };
 in
 {

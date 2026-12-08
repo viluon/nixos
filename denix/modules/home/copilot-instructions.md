@@ -21,3 +21,9 @@ Comments are a poor fix for illegible code; prefer self-documenting code
 - Answer first. Include only what changes the reader's actions
 - Prefer simple, general designs over special cases
 - Memories: store principles, not implementation details
+
+## ask_user
+
+The frontend hides all text in a turn that calls ask_user
+- Explain, then end the turn. Call ask_user only after a real user message; hook-injected review reminders do not count
+- In that turn, call ask_user first, with no text before it. Message: bare question only

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+  "name": "idea-windows",
+  "title": "IDEA Windows",
+  "description": "Arrange IntelliJ IDEA project windows in niri",
+  "categories": [],
+  "license": "MIT",
+  "author": "viluon",
+  "contributors": [],
+  "pastContributors": [],
+  "icon": "extension_icon.png",
+  "commands": [
+    {
+      "name": "sort-idea-windows",
+      "title": "Sort IDEA Windows",
+      "subtitle": "Order IDEA columns by project number",
+      "description": "Interleave IDEA project columns, sorted by trailing project number, with the other columns of each workspace",
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [],
+  "scripts": {
+    "build": "vici build",
+    "dev": "vici develop"
+  },
+  "dependencies": {
+    "@vicinae/api": "^0.31.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

@@ -61,6 +61,10 @@ delib.host {
         services.ddccontrol.enable = true;
         myconfig.hardware.thinkfan.enable = true;
 
+        services.udev.extraRules = ''
+          ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="06cb", ATTR{idProduct}=="00f9", ATTR{power/control}="on"
+        '';
+
         programs.wireshark = {
           enable = true;
           package = pkgs.wireshark;

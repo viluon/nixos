@@ -24,6 +24,7 @@ delib.module {
           "iliazeus.vscode-ansi"
           "jackmacwindows.craftos-pc"
           "jnoortheen.nix-ide"
+          "mkhl.direnv"
           "ms-azuretools.vscode-docker"
           "ms-python.python"
           "ms-vscode-remote.remote-ssh"

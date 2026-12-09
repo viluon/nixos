@@ -17,5 +17,11 @@
     },
     "chat.todoListTool.enabled": true,
     "chat.math.enabled": true,
-    "chat.checkpoints.showFileChanges": true
+    "chat.checkpoints.showFileChanges": true,
+    "rust-analyzer.linkedProjects": [
+        "packages/git-diff-dispatch/Cargo.toml",
+        "packages/kitty-cpu-tabs/Cargo.toml",
+        "packages/screencast/Cargo.toml",
+        "packages/starship-pr-ci/Cargo.toml"
+    ]
 }

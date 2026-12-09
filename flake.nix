@@ -98,10 +98,15 @@
           devShells.default = pkgs.mkShell {
             packages = [
               config.treefmt.build.wrapper
+              pkgs.cargo
+              pkgs.clippy
               pkgs.just
               pkgs.nix-output-monitor
               pkgs.nvd
+              pkgs.rustc
             ] ++ (builtins.attrValues config.treefmt.build.programs);
+
+            RUST_SRC_PATH = pkgs.rustPlatform.rustLibSrc;
 
             shellHook = ''
               just --list

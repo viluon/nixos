@@ -1,4 +1,8 @@
-{ delib, host, ... }:
+{ delib
+, host
+, pkgs
+, ...
+}:
 delib.module {
   name = "system.legacyCompat";
 
@@ -6,6 +10,12 @@ delib.module {
 
   nixos.ifEnabled = {
     services.envfs.enable = true;
-    programs.nix-ld.enable = true;
+    programs.nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        fontconfig
+        freetype
+      ];
+    };
   };
 }

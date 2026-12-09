@@ -141,7 +141,6 @@ delib.host {
         ];
 
         home.packages = with pkgs; [
-          atuin
           cloc
           compsize
           coreutils

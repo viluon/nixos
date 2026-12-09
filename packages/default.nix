@@ -39,6 +39,7 @@ in
 
   linux-entra-sso = prev.callPackage ./linux-entra-sso.nix { };
   amd-epp-tool = callRustPackage ./amd-epp-tool.nix;
+  screencast = callRustPackage ./screencast;
   kitty-cpu-tabs = callRustPackage ./kitty-cpu-tabs;
   starship-pr-ci = callRustPackage ./starship-pr-ci;
   git-diff-dispatch = callRustPackage ./git-diff-dispatch;

@@ -23,6 +23,7 @@ delib.module {
       networkmanagerapplet
       pavucontrol
       playerctl
+      screencast
       slurp
       swaybg
       wireplumber
@@ -97,6 +98,10 @@ delib.module {
             enable = true;
             settings.global = {
               corner_radius = 8;
+              dmenu = lib.getExe (import ./niri/dunst-menu.nix {
+                inherit pkgs;
+                vicinae = config.programs.vicinae.package;
+              });
               follow = "mouse";
               gap_size = 12;
               history_length = 5000;

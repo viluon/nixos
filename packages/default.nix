@@ -37,6 +37,8 @@ in
     upx -q "$elf"
   '';
 
+  yt-dlp = prev.yt-dlp.override { jsRuntime = final.nodejs-slim; };
+
   linux-entra-sso = prev.callPackage ./linux-entra-sso.nix { };
   amd-epp-tool = callRustPackage ./amd-epp-tool.nix;
   screencast = callRustPackage ./screencast;

@@ -124,6 +124,15 @@ delib.host {
   home.imports = [
     (
       { pkgs, lib, ... }:
+      let
+        geglWithoutJitCompiler = pkgs.replaceDirectDependencies {
+          drv = pkgs.gegl;
+          replacements = [{
+            oldDependency = pkgs.suitesparse;
+            newDependency = pkgs.removeReferences [ pkgs.gfortran ] pkgs.suitesparse;
+          }];
+        };
+      in
       {
         dconf.settings = with lib.hm.gvariant; {
           "org/gnome/desktop/input-sources" = {
@@ -155,7 +164,11 @@ delib.host {
           ffmpeg
           galaxy-buds-client
           gifski
-          gimp
+          (replaceDirectDependencies {
+            drv = gimp;
+            replacements = [{ oldDependency = gegl; newDependency = geglWithoutJitCompiler; }];
+          })
+          gimp.man
           gthumb
           mozjpeg
           mpv

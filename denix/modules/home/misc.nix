@@ -61,7 +61,18 @@ delib.module {
       };
     };
 
-    programs.k9s.enable = true;
+    programs.k9s = {
+      enable = true;
+      package = pkgs.replaceDirectDependencies {
+        drv = pkgs.upxExecutables pkgs.k9s;
+        replacements = [
+          {
+            oldDependency = pkgs.kubectl;
+            newDependency = pkgs.upxExecutables pkgs.kubectl;
+          }
+        ];
+      };
+    };
 
     home.sessionVariables = {
       DFT_PARSE_ERROR_LIMIT = "300";

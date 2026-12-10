@@ -38,6 +38,8 @@ in
     done
   '';
 
+  replaceDirectDependencies = args: (prev.replaceDirectDependencies args).overrideAttrs { allowSubstitutes = true; };
+
   yt-dlp = prev.yt-dlp.override { jsRuntime = final.nodejs-slim; };
 
   linux-entra-sso = prev.callPackage ./linux-entra-sso.nix { };

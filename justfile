@@ -15,6 +15,34 @@ check:
 build:
     nice -n 19 ionice -c 3 nom build -L .#nixosConfigurations.$(hostname).config.system.build.toplevel
 
+[positional-arguments]
+onboard device public-key *scopes:
+    just _secretctl onboard "$@"
+
+offboard:
+    just _secretctl offboard
+
+[positional-arguments]
+secret scope name:
+    just _secretctl edit "$@"
+
+[positional-arguments]
+add-secret scope name:
+    just _secretctl add "$@"
+
+remove-secret:
+    just _secretctl remove
+
+[positional-arguments]
+_secretctl *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec {lock}<secrets
+    flock "$lock"
+    nix run .#secretctl -- "$@" {lock}<&-
+    nix run .#secretctl -- check {lock}<&-
+    git add -- secrets {lock}<&-
+
 # build & apply on the next boot
 boot:
     sudo nice -n 19 ionice -c 3 nixos-rebuild boot -L --flake . {{to-nom}}

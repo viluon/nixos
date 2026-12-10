@@ -18,6 +18,7 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     rust-overlay.url = "github:oxalica/rust-overlay";
+    sops-nix.url = "github:Mic92/sops-nix";
     stylix.url = "github:nix-community/stylix/release-26.11";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     xhmm.url = "github:schuelermine/xhmm";
@@ -37,6 +38,7 @@
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
     nix4vscode.inputs.nixpkgs.follows = "nixpkgs-unstable";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     stylix.inputs.nixpkgs.follows = "nixpkgs";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
     xwayland-satellite-unstable.inputs = {
@@ -51,29 +53,29 @@
     , nixpkgs
     , ...
     }:
-    flake-parts.lib.mkFlake { inherit inputs; } (
-      let
-        systems = [ "x86_64-linux" ];
-      in
-      {
-        imports = [
-          inputs.flake-root.flakeModule
-          inputs.treefmt-nix.flakeModule
-        ];
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        inputs.flake-root.flakeModule
+        inputs.treefmt-nix.flakeModule
+      ];
 
-        flake.nixosConfigurations = import ./configurations { inherit inputs; };
+      flake.nixosConfigurations = import ./configurations { inherit inputs; };
 
-        flake.packages = nixpkgs.lib.genAttrs systems (system:
-          let pkgs = nixpkgs.legacyPackages.${system}.extend (import ./packages);
-          in {
-            inherit (pkgs) amd-epp-tool linux-entra-sso;
-          }
-        );
+      systems = [ "x86_64-linux" ];
 
-        inherit systems;
+      perSystem = { config, pkgs, ... }:
+        let
+          overlayPkgs = pkgs.extend (import ./packages);
+        in
+        {
+          packages = {
+            inherit (overlayPkgs) amd-epp-tool linux-entra-sso secretctl;
+          };
 
-        perSystem = { config, pkgs, ... }: {
-          checks.fzf-history-highlight = import ./checks/fzf-history-highlight.nix { inherit pkgs; };
+          checks = {
+            fzf-history-highlight = import ./checks/fzf-history-highlight.nix { inherit pkgs; };
+            secrets = import ./checks/secrets.nix { pkgs = overlayPkgs; };
+          };
 
           treefmt.config = {
             inherit (config.flake-root) projectRootFile;
@@ -113,6 +115,5 @@
             '';
           };
         };
-      }
-    );
+    };
 }

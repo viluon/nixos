@@ -41,6 +41,7 @@ in
   amd-epp-tool = callRustPackage ./amd-epp-tool.nix;
   screencast = callRustPackage ./screencast;
   kitty-cpu-tabs = callRustPackage ./kitty-cpu-tabs;
+  secretctl = callRustPackage ./secretctl;
   starship-pr-ci = callRustPackage ./starship-pr-ci;
   git-diff-dispatch = callRustPackage ./git-diff-dispatch;
   palettum = callRustPackage ./palettum.nix;

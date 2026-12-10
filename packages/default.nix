@@ -2,10 +2,10 @@ final: prev:
 let
   callRustPackage = path: final.tuneRustPackage { optLevel = "s"; } (prev.callPackage path { });
 
-  repackElfFiles = tool: root: compress: package: package // final.runCommand package.name
+  repackElfFiles = { tool, root, disallowedReferences ? [ ] }: compress: package: package // final.runCommand package.name
     {
       nativeBuildInputs = [ tool ];
-      disallowedReferences = [ package ];
+      disallowedReferences = [ package ] ++ disallowedReferences;
       inherit (package) meta;
     } ''
     cp -a ${package} $out
@@ -26,15 +26,24 @@ in
 {
   tuneRustPackage = _: package: package;
 
-  compressDebugSections = repackElfFiles final.binutils "$out" ''
+  compressDebugSections = repackElfFiles { tool = final.binutils; root = "$out"; } ''
     objcopy --compress-debug-sections=zlib "$elf"
   '';
 
   # UPX hides store paths from the reference scanner
-  upxExecutables = repackElfFiles final.upx "$out/bin" ''
+  upxExecutables = repackElfFiles { tool = final.upx; root = "$out/bin"; } ''
     mkdir -p $out/nix-support
     { grep -aoE "$NIX_STORE/[a-z0-9]{32}-" "$elf" || true; } >> $out/nix-support/upx-references
     upx -q "$elf"
+  '';
+
+  removeReferences = targets: repackElfFiles
+    {
+      tool = final.removeReferencesTo;
+      root = "$out";
+      disallowedReferences = targets;
+    } ''
+    remove-references-to ${final.lib.concatMapStringsSep " " (target: "-t ${target}") targets} "$elf"
   '';
 
   yt-dlp = prev.yt-dlp.override { jsRuntime = final.nodejs-slim; };

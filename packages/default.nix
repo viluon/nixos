@@ -2,9 +2,9 @@ final: prev:
 let
   callRustPackage = path: final.tuneRustPackage { optLevel = "s"; } (prev.callPackage path { });
 
-  repackElfFiles = { tool, root, disallowedReferences ? [ ] }: compress: package: package // final.runCommand package.name
+  repack = nativeBuildInputs: disallowedReferences: script: package: package // final.runCommand package.name
     {
-      nativeBuildInputs = [ tool ];
+      inherit nativeBuildInputs;
       disallowedReferences = [ package ] ++ disallowedReferences;
       inherit (package) meta;
     } ''
@@ -16,35 +16,29 @@ let
     find $out -type l -lname "*$old*" | while read -r link; do
       ln -sfn "$(readlink "$link" | sed "s/$old/$new/g")" "$link"
     done
-    find ${root} -type f -print0 | while IFS= read -r -d "" elf; do
-      if isELF "$elf"; then
-        ${compress}
-      fi
-    done
+    ${script}
   '';
 in
 {
   tuneRustPackage = _: package: package;
 
-  compressDebugSections = repackElfFiles { tool = final.binutils; root = "$out"; } ''
-    objcopy --compress-debug-sections=zlib "$elf"
+  removeReferences = targets: repack [ final.removeReferencesTo ] targets ''
+    find $out -type f -print0 | xargs -0r remove-references-to ${final.lib.concatMapStringsSep " " (target: "-t ${target}") targets}
   '';
 
-  # UPX hides store paths from the reference scanner
-  upxExecutables = repackElfFiles { tool = final.upx; root = "$out/bin"; } ''
-    mkdir -p $out/nix-support
-    { grep -aoE "$NIX_STORE/[a-z0-9]{32}-" "$elf" || true; } >> $out/nix-support/upx-references
-    upx -q "$elf"
+  removeDebugInfoReferences = repack [ final.binutils final.removeReferencesTo ] [ ] ''
+    storePaths() { { grep -aoE "$NIX_STORE/[a-z0-9]{32}-" "$1" || true; } | sort -u; }
+    find $out -type f -print0 | while IFS= read -r -d "" elf; do
+      if isELF "$elf"; then
+        objcopy --strip-debug "$elf" "$TMPDIR/stripped"
+        for path in $(comm -23 <(storePaths "$elf") <(storePaths "$TMPDIR/stripped")); do
+          remove-references-to -t "$path" "$elf"
+        done
+      fi
+    done
   '';
 
-  removeReferences = targets: repackElfFiles
-    {
-      tool = final.removeReferencesTo;
-      root = "$out";
-      disallowedReferences = targets;
-    } ''
-    remove-references-to ${final.lib.concatMapStringsSep " " (target: "-t ${target}") targets} "$elf"
-  '';
+  replaceDirectDependencies = args: (prev.replaceDirectDependencies args).overrideAttrs { allowSubstitutes = true; };
 
   yt-dlp = prev.yt-dlp.override { jsRuntime = final.nodejs-slim; };
 

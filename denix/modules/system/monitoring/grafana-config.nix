@@ -73,7 +73,6 @@ delib.module {
       };
 
       services.loki = {
-        package = pkgs.upxExecutables pkgs.grafana-loki;
         enable = true;
         configuration = {
           auth_enabled = false;
@@ -141,7 +140,6 @@ delib.module {
       };
 
       services.grafana = {
-        package = pkgs.upxExecutables pkgs.grafana;
         enable = true;
         settings = {
           server = {
@@ -215,7 +213,6 @@ delib.module {
 
       services.prometheus = {
         enable = true;
-        package = pkgs.upxExecutables pkgs.prometheus;
         port = 9001;
 
         retentionTime = "365d";

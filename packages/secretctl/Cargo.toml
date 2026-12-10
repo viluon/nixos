@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "=1.0.104"
-clap = { version = "=4.6.7", default-features = false, features = ["derive", "error-context", "help", "std", "usage"] }
+anyhow = "=1.0.105"
+clap = { version = "=4.6.10", default-features = false, features = ["derive", "error-context", "help", "std", "usage"] }
 duct = { version = "=1.1.2", default-features = false }
 serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 tempfile = "=3.27.0"
 
 [profile.release]

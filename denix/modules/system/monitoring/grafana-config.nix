@@ -215,6 +215,7 @@ delib.module {
 
       services.prometheus = {
         enable = true;
+        package = pkgs.upxExecutables pkgs.prometheus;
         port = 9001;
 
         retentionTime = "365d";

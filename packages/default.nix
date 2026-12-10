@@ -2,7 +2,7 @@ final: prev:
 let
   callRustPackage = path: final.tuneRustPackage { optLevel = "s"; } (prev.callPackage path { });
 
-  repackExecutables = tool: compress: package: package // final.runCommand package.name
+  repackElfFiles = tool: root: compress: package: package // final.runCommand package.name
     {
       nativeBuildInputs = [ tool ];
       disallowedReferences = [ package ];
@@ -16,8 +16,8 @@ let
     find $out -type l -lname "*$old*" | while read -r link; do
       ln -sfn "$(readlink "$link" | sed "s/$old/$new/g")" "$link"
     done
-    for bin in $out/bin/*; do
-      if [ ! -L "$bin" ] && isELF "$bin"; then
+    find ${root} -type f -print0 | while IFS= read -r -d "" elf; do
+      if isELF "$elf"; then
         ${compress}
       fi
     done
@@ -26,15 +26,15 @@ in
 {
   tuneRustPackage = _: package: package;
 
-  compressDebugSections = repackExecutables final.binutils ''
-    objcopy --compress-debug-sections=zlib "$bin"
+  compressDebugSections = repackElfFiles final.binutils "$out" ''
+    objcopy --compress-debug-sections=zlib "$elf"
   '';
 
   # UPX hides store paths from the reference scanner
-  upxExecutables = repackExecutables final.upx ''
+  upxExecutables = repackElfFiles final.upx "$out/bin" ''
     mkdir -p $out/nix-support
-    { grep -aoE "$NIX_STORE/[a-z0-9]{32}-" "$bin" || true; } >> $out/nix-support/upx-references
-    upx -q "$bin"
+    { grep -aoE "$NIX_STORE/[a-z0-9]{32}-" "$elf" || true; } >> $out/nix-support/upx-references
+    upx -q "$elf"
   '';
 
   linux-entra-sso = prev.callPackage ./linux-entra-sso.nix { };

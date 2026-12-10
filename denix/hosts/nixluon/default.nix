@@ -182,13 +182,13 @@ delib.host {
           calibre
           (pkgs.symlinkJoin {
             name = "craftos-pc-no-lua";
-            paths = [ (pkgs.compressDebugSections pkgs.craftos-pc) ];
+            paths = [ (pkgs.removeDebugInfoReferences pkgs.craftos-pc) ];
             postBuild = ''
               rm -f $out/lib/liblua.so*
             '';
           })
           hieroglyphic
-          (pkgs.upxExecutables pandoc)
+          pandoc
           xournalpp
 
           gnumake

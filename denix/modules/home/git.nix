@@ -36,7 +36,6 @@ delib.module {
     programs.mergiraf = {
       enable = true;
       enableGitIntegration = true;
-      package = pkgs.upxExecutables pkgs.mergiraf;
     };
   };
 }

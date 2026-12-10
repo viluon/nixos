@@ -12,7 +12,7 @@ delib.module {
 
     programs.niri = {
       enable = true;
-      package = pkgs.compressDebugSections (pkgs.tuneRustPackage { optLevel = "3"; } pkgs.niri-unstable);
+      package = pkgs.removeDebugInfoReferences (pkgs.tuneRustPackage { optLevel = "3"; } pkgs.niri-unstable);
     };
 
     environment.systemPackages = with pkgs; [

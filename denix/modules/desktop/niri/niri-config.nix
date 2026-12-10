@@ -323,6 +323,9 @@ with config.lib.niri.actions; {
     "Print".action.screenshot = [ ];
     "Ctrl+Print".action.screenshot-screen = [ ];
     "Alt+Print".action.screenshot-window = [ ];
+    "Shift+Print".action = spawn "screencast" "region";
+    "Ctrl+Shift+Print".action = spawn "screencast" "output";
+    "Mod+Shift+Print".action = spawn "screencast" "follow";
 
     "Mod+Shift+E".action = quit;
 

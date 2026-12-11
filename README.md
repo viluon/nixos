@@ -25,9 +25,15 @@ sudo nice -n 19 ionice -c 3 nixos-rebuild switch --flake .
 ### Secrets
 
 Run the commands as your user on a device in the scope of the secret.
-sops uses `sudo` to read the SSH host key of the device.
+sops uses `sudo` to read the age key of the device.
+NixOS makes this post-quantum key (`/var/lib/sops-nix/key.txt`) when the device starts or switches the first time.
 
-To add a device, copy the SSH host Ed25519 public key (`/etc/ssh/ssh_host_ed25519_key.pub`) from the new device.
+To add a device, get its public key on the new device and copy the file:
+
+```sh
+sudo sed -n 's/^# public key: //p' /var/lib/sops-nix/key.txt > nixluon.pub
+```
+
 Do this procedure on a device that is in each scope of the new device that has secrets:
 
 ```sh
@@ -48,8 +54,8 @@ To remove a device:
 
 3. Change each real credential that was in the scopes of the removed device.
 
-To install a device again, keep its SSH host key.
-If the SSH host key changes, remove the device, add it again, and then add its removed secrets again.
+To install a device again, keep its age key.
+If the age key changes, remove the device, add it again, and then add its removed secrets again.
 
 To add a secret:
 
@@ -72,7 +78,7 @@ just remove-secret
 ```
 
 To use a secret in Nix, use `config.sops.secrets."shared/wifi-home".path`.
-The VM variant has no secrets. Disable the services that use secrets in the VM variant.
+The VM variant does not install secrets.
 
 ### panic at the disko
 

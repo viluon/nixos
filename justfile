@@ -16,7 +16,7 @@ build:
     nice -n 19 ionice -c 3 nom build -L .#nixosConfigurations.$(hostname).config.system.build.toplevel
 
 [positional-arguments]
-onboard device public-key *scopes:
+onboard device recipient *scopes:
     just _secretctl onboard "$@"
 
 offboard:

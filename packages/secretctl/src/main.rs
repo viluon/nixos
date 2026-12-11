@@ -15,7 +15,7 @@ struct Cli {
 enum Command {
     Onboard {
         device: String,
-        public_key: PathBuf,
+        recipient: PathBuf,
         scopes: Vec<String>,
     },
     Offboard,
@@ -35,9 +35,9 @@ fn main() -> Result<()> {
     match Cli::parse().command {
         Command::Onboard {
             device,
-            public_key,
+            recipient,
             scopes,
-        } => secrets::onboard(&device, &public_key, &scopes),
+        } => secrets::onboard(&device, &recipient, &scopes),
         Command::Offboard => secrets::offboard(),
         Command::Edit { scope, name } => secrets::edit(&scope, &name),
         Command::Add { scope, name } => secrets::add(&scope, &name),

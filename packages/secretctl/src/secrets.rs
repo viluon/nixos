@@ -189,7 +189,7 @@ fn commit(staged: Vec<(&Path, NamedTempFile, NamedTempFile)>) -> Result<()> {
     Ok(())
 }
 
-pub fn onboard(name: &str, public_key: &Path, scopes: &[String]) -> Result<()> {
+pub fn onboard(name: &str, recipient: &Path, scopes: &[String]) -> Result<()> {
     let mut registry = Registry::load()?;
     ensure!(
         !registry.devices.contains_key(name),
@@ -199,7 +199,7 @@ pub fn onboard(name: &str, public_key: &Path, scopes: &[String]) -> Result<()> {
         [] => BTreeSet::from(["shared".into(), name.into()]),
         scopes => scopes.iter().cloned().collect(),
     };
-    let recipient = cmd!("ssh-to-age", "-i", public_key).read()?;
+    let recipient = fs::read_to_string(recipient)?.trim().to_owned();
     registry.devices.insert(
         name.into(),
         Device {
@@ -416,8 +416,8 @@ fn require_name(name: &str) -> Result<()> {
 
 fn require_recipient(recipient: &str) -> Result<()> {
     ensure!(
-        recipient.len() == 62
-            && recipient.strip_prefix("age1").is_some_and(|data| {
+        recipient.len() == 1959
+            && recipient.strip_prefix("age1pq1").is_some_and(|data| {
                 data.chars()
                     .all(|char| char.is_ascii_lowercase() || char.is_ascii_digit())
             }),

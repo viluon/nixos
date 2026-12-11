@@ -17,10 +17,12 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    pyproject-nix.url = "github:pyproject-nix/pyproject.nix";
     rust-overlay.url = "github:oxalica/rust-overlay";
     sops-nix.url = "github:Mic92/sops-nix";
     stylix.url = "github:nix-community/stylix/release-26.11";
     treefmt-nix.url = "github:numtide/treefmt-nix";
+    uv2nix.url = "github:pyproject-nix/uv2nix";
     xhmm.url = "github:schuelermine/xhmm";
     xwayland-satellite-unstable.url = "github:Supreeeme/xwayland-satellite";
 
@@ -37,10 +39,15 @@
     };
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
     nix4vscode.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    pyproject-nix.inputs.nixpkgs.follows = "nixpkgs";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs-unstable";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     stylix.inputs.nixpkgs.follows = "nixpkgs";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
+    uv2nix.inputs = {
+      nixpkgs.follows = "nixpkgs";
+      pyproject-nix.follows = "pyproject-nix";
+    };
     xwayland-satellite-unstable.inputs = {
       nixpkgs.follows = "nixpkgs-unstable";
       rust-overlay.follows = "rust-overlay";

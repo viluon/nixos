@@ -1,7 +1,7 @@
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 
 use tempfile::{TempDir, tempdir};
 
@@ -31,16 +31,15 @@ impl Fixture {
     fn key(&self, device: &str) -> PathBuf {
         let key = self.path(device);
         run(self
-            .command("ssh-keygen", None)
-            .args(["-q", "-t", "ed25519", "-N", "", "-f"])
-            .arg(&key)
-            .stdin(Stdio::null()));
-        run(self
-            .command("ssh-to-age", None)
-            .args(["-private-key", "-i"])
-            .arg(&key)
-            .arg("-o")
+            .command("age-keygen", None)
+            .args(["-pq", "-o"])
             .arg(key.with_extension("age")));
+        let recipient = run(self
+            .command("age-keygen", None)
+            .arg("-y")
+            .arg(key.with_extension("age")))
+        .stdout;
+        fs::write(key.with_extension("pub"), recipient).unwrap();
         key
     }
 

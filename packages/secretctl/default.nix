@@ -1,11 +1,14 @@
 { lib
 , rustPlatform
 , makeWrapper
+, age
+, coreutils
 , fzf
-, openssh
 , sops
-, ssh-to-age
 }:
+let
+  keyFile = "/var/lib/sops-nix/key.txt";
+in
 rustPlatform.buildRustPackage {
   pname = "secretctl";
   version = "0.1.0";
@@ -14,14 +17,14 @@ rustPlatform.buildRustPackage {
 
   nativeBuildInputs = [ makeWrapper ];
   nativeCheckInputs = [
+    age
     fzf
-    openssh
     sops
-    ssh-to-age
   ];
   postInstall = ''
     wrapProgram $out/bin/secretctl \
-      --prefix PATH : ${lib.makeBinPath [ fzf sops ssh-to-age ]} \
-      --set-default SOPS_AGE_KEY_CMD "sudo ${lib.getExe ssh-to-age} -private-key -i /etc/ssh/ssh_host_ed25519_key"
+      --prefix PATH : ${lib.makeBinPath [ fzf sops ]} \
+      --set-default SOPS_AGE_KEY_CMD "sudo ${lib.getExe' coreutils "cat"} ${keyFile}"
   '';
+  passthru = { inherit keyFile; };
 }

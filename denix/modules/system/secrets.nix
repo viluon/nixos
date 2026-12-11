@@ -24,13 +24,30 @@ delib.module {
     {
       imports = [
         inputs.sops-nix.nixosModules.sops
-        {
-          sops = {
-            gnupg.sshKeyPaths = [ ];
-            inherit secrets;
-          };
-          virtualisation.vmVariant.sops.secrets = lib.mkForce { };
-        }
+        ({ pkgs, ... }:
+          let
+            inherit (pkgs.secretctl) keyFile;
+          in
+          {
+            sops = {
+              age = {
+                inherit keyFile;
+                sshKeyPaths = [ ];
+              };
+              gnupg.sshKeyPaths = [ ];
+              inherit secrets;
+            };
+            systemd.services.sops-age-keygen = {
+              wantedBy = [ "multi-user.target" ];
+              unitConfig.ConditionPathExists = "!${keyFile}";
+              serviceConfig.Type = "oneshot";
+              script = ''
+                mkdir -p ${dirOf keyFile}
+                ${lib.getExe' pkgs.age "age-keygen"} -pq -o ${keyFile}
+              '';
+            };
+            virtualisation.vmVariant.system.activationScripts.setupSecrets = lib.mkForce "";
+          })
       ];
     };
 }

@@ -6,7 +6,7 @@ delib.module {
 
   home.ifEnabled =
     let
-      idea = unstable-pkgs.jetbrains.idea;
+      idea = unstable-pkgs.intellij-idea;
 
       ideaWithGpu = pkgs.symlinkJoin {
         inherit (idea) name meta;

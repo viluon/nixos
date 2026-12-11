@@ -1,7 +1,7 @@
-{ config, inputs, lib, pkgs, ... }:
+{ config, inputs, pkgs, ... }:
 let
   owner = config.myconfig.constants.username;
-  inherit (config.sops) placeholder secrets templates;
+  inherit (config.sops) secrets templates;
   workspace = inputs.uv2nix.lib.workspace.loadWorkspace { workspaceRoot = ./jira-mcp; };
   pythonSet = (pkgs.callPackage inputs.pyproject-nix.build.packages { python = pkgs.python3; }).overrideScope
     (workspace.mkPyprojectOverlay { sourcePreference = "wheel"; });
@@ -9,14 +9,6 @@ let
 in
 {
   sops.secrets."nixboerse/jira-token" = { inherit owner; };
-
-  sops.templates.ca-bundle = {
-    inherit owner;
-    file = pkgs.runCommand "ca-bundle-template" { } ''
-      cat ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt > $out
-      echo ${lib.escapeShellArg placeholder."nixboerse/root-ca"} >> $out
-    '';
-  };
 
   environment.systemPackages = [
     (pkgs.writeShellApplication {

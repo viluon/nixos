@@ -21,6 +21,13 @@ delib.module {
     {
       home.packages = scripts ++ [ pkgs.starship-pr-ci ];
 
+      programs.git.settings.hook.starship-pr-ci = {
+        event = "pre-push";
+        command = toString (pkgs.writeShellScript "starship-pr-ci-pre-push" ''
+          exec ${pkgs.starship-pr-ci}/bin/starship-pr-ci invalidate
+        '');
+      };
+
       programs.zsh = {
         initContent = lib.mkOrder betweenIntegrationsAndAliases ''
           __FZF_ZSH_SH_DIR="${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting"

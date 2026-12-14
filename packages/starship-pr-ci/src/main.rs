@@ -5,7 +5,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::env;
 use std::fs;
 use std::hash::{Hash, Hasher};
-use std::io::Write;
+use std::io::{Write, read_to_string, stdin};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime};
@@ -73,6 +73,7 @@ enum PromptCommand {
     Conflicts,
     HasUnresolved,
     Unresolved,
+    Invalidate,
     Is {
         #[arg(value_enum)]
         state: State,
@@ -160,6 +161,29 @@ fn cache_dir() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env::var_os("HOME").unwrap_or_default()).join(".cache"));
     base.join("starship-pr-ci").join("v5")
+}
+
+fn cache_path(repo_root: &str, branch: &str) -> PathBuf {
+    let mut hasher = DefaultHasher::new();
+    repo_root.hash(&mut hasher);
+    branch.hash(&mut hasher);
+    cache_dir().join(format!("{:016x}", hasher.finish()))
+}
+
+fn pushed_branches(pre_push_input: &str) -> impl Iterator<Item = &str> {
+    pre_push_input
+        .lines()
+        .filter_map(|line| line.split_whitespace().next()?.strip_prefix("refs/heads/"))
+}
+
+fn invalidate() {
+    let Some(repo_root) = git(&["rev-parse", "--show-toplevel"]) else {
+        return;
+    };
+    let input = read_to_string(stdin()).unwrap_or_default();
+    for branch in pushed_branches(&input) {
+        let _ = fs::remove_file(cache_path(&repo_root, branch));
+    }
 }
 
 fn age(path: &Path) -> Option<Duration> {
@@ -494,10 +518,7 @@ fn resolve() -> Status {
         _ => return Status::default(),
     };
 
-    let mut hasher = DefaultHasher::new();
-    repo_root.hash(&mut hasher);
-    branch.hash(&mut hasher);
-    let cache_file = cache_dir().join(format!("{:016x}", hasher.finish()));
+    let cache_file = cache_path(repo_root, branch);
 
     let cached = fs::read(&cache_file).ok().and_then(|bytes| {
         decode_json::<Cache>(&bytes)
@@ -533,6 +554,7 @@ fn main() -> Result<()> {
         } => {
             refresh(&repo_root, &head_sha, &cache_file)?;
         }
+        PromptCommand::Invalidate => invalidate(),
         PromptCommand::Read => print!("{}", resolve().state.label()),
         PromptCommand::Detail => {
             let st = resolve();
@@ -613,6 +635,14 @@ mod tests {
         .serialize_json();
         assert!(decode_json::<Cache>(format!("{cache} \n").as_bytes()).is_ok());
         assert!(decode_json::<Cache>(format!("{cache} {{}}").as_bytes()).is_err());
+    }
+
+    #[test]
+    fn pushed_branches_skip_deletions_and_tags() {
+        let input = "refs/heads/feature/a 1111 refs/heads/feature/a 0000\n\
+                     (delete) 0000 refs/heads/gone 2222\n\
+                     refs/tags/v1 3333 refs/tags/v1 0000\n";
+        assert_eq!(pushed_branches(input).collect::<Vec<_>>(), ["feature/a"]);
     }
 
     #[test]

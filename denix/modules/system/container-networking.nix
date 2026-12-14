@@ -112,7 +112,10 @@ delib.module {
 
       virtualisation.docker = {
         enable = true;
-        daemon.settings.dns = [ dockerBridgeDns ];
+        daemon.settings = {
+          dns = [ dockerBridgeDns ];
+          features.containerd-snapshotter = true;
+        };
       };
     };
 }

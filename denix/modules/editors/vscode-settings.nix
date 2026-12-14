@@ -40,6 +40,7 @@
   "editor.cursorBlinking" = "smooth";
   "cSpell.diagnosticLevel" = "Hint";
   "editor.inlineSuggest.enabled" = true;
+  "sessions.workspaces.enabled" = true;
   "cSpell.userWords" = [
     "analyzer"
     "Plugins"

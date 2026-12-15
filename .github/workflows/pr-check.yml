@@ -199,7 +199,7 @@ jobs:
 
       - name: comment
         continue-on-error: true
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: systems
           path: comment.md

@@ -8,7 +8,7 @@ use std::hash::{Hash, Hasher};
 use std::io::{Write, read_to_string, stdin};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, ensure};
 use atomicwrites::{AllowOverwrite, AtomicFile};
@@ -16,6 +16,8 @@ use clap::{Parser, Subcommand, ValueEnum};
 use nanoserde::{DeJson, DeJsonState, DeJsonTok, SerJson};
 
 const TTL: Duration = Duration::from_secs(15);
+const AWAITING_PUSH_TTL: Duration = Duration::from_secs(2);
+const PUSH_GRACE: Duration = Duration::from_secs(30);
 const PRUNE_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 const PR_ICON: &str = "\u{f407}";
 const QUEUED_PR_ICON: &str = "\u{f4db}";
@@ -95,6 +97,7 @@ struct Status {
     conflicting: bool,
     unresolved: usize,
     merge_queue: Option<MergeQueueEntry>,
+    awaiting_push: bool,
 }
 
 #[derive(DeJson, SerJson)]
@@ -126,6 +129,14 @@ impl Status {
         };
         let number = self.pr_url.rsplit('/').next().unwrap_or("");
         format!("{icon} #{number}")
+    }
+
+    fn ttl(&self) -> Duration {
+        if self.awaiting_push {
+            AWAITING_PUSH_TTL
+        } else {
+            TTL
+        }
     }
 }
 
@@ -160,7 +171,7 @@ fn cache_dir() -> PathBuf {
     let base = env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env::var_os("HOME").unwrap_or_default()).join(".cache"));
-    base.join("starship-pr-ci").join("v5")
+    base.join("starship-pr-ci").join("v6")
 }
 
 fn cache_path(repo_root: &str, branch: &str) -> PathBuf {
@@ -184,6 +195,21 @@ fn invalidate() {
     for branch in pushed_branches(&input) {
         let _ = fs::remove_file(cache_path(&repo_root, branch));
     }
+}
+
+fn parse_reflog_entry(entry: &str) -> Option<(&str, u64)> {
+    let (sha, selector) = entry.split_once(' ')?;
+    let timestamp = selector.rsplit_once("@{")?.1.strip_suffix('}')?;
+    Some((sha, timestamp.parse().ok()?))
+}
+
+fn recent_push() -> Option<String> {
+    let entry = git(&["reflog", "-1", "--date=unix", "--format=%H %gd", "@{push}"])?;
+    let (sha, pushed_at) = parse_reflog_entry(&entry)?;
+    let age = SystemTime::now()
+        .duration_since(UNIX_EPOCH + Duration::from_secs(pushed_at))
+        .ok()?;
+    (age < PUSH_GRACE).then(|| sha.to_string())
 }
 
 fn age(path: &Path) -> Option<Duration> {
@@ -315,6 +341,8 @@ struct PullRequest {
     status_check_rollup: Option<Vec<Check>>,
     url: String,
     number: u64,
+    #[nserde(rename = "headRefOid")]
+    head_ref_oid: String,
 }
 
 fn decode_json<T: DeJson>(bytes: &[u8]) -> Result<T> {
@@ -377,7 +405,7 @@ fn query_pr(host: &str, slug: &str) -> Option<Status> {
             "pr",
             "view",
             "--json",
-            "state,mergeable,statusCheckRollup,url,number",
+            "state,mergeable,statusCheckRollup,url,number,headRefOid",
             "--jq",
             &format!(".statusCheckRollup |= ({CHECKS_JQ})"),
         ],
@@ -385,7 +413,15 @@ fn query_pr(host: &str, slug: &str) -> Option<Status> {
     if pr.state != "OPEN" {
         return None;
     }
-    let mut status = verdict(pr.status_check_rollup.as_deref().unwrap_or_default());
+    let mut status = match recent_push() {
+        Some(pushed) if pushed != pr.head_ref_oid => Status {
+            state: State::Pending,
+            detail: pushed.chars().take(7).collect(),
+            awaiting_push: true,
+            ..Status::default()
+        },
+        _ => verdict(pr.status_check_rollup.as_deref().unwrap_or_default()),
+    };
     if status.state == State::Pending && !status.detail_url.is_empty() {
         status.detail_url.push_str(&format!("?pr={}", pr.number));
     }
@@ -525,10 +561,9 @@ fn resolve() -> Status {
             .inspect_err(|error| eprintln!("starship-pr-ci: invalid cache: {error}"))
             .ok()
     });
-    let stale = cached
-        .as_ref()
-        .is_none_or(|cache| cache.head_sha != head_sha)
-        || age(&cache_file).is_none_or(|age| age >= TTL);
+    let stale = cached.as_ref().is_none_or(|cache| {
+        cache.head_sha != head_sha || age(&cache_file).is_none_or(|age| age >= cache.status.ttl())
+    });
     if stale {
         let _ = fs::create_dir_all(cache_dir());
         spawn_refresh(repo_root, head_sha, &cache_file);
@@ -643,6 +678,15 @@ mod tests {
                      (delete) 0000 refs/heads/gone 2222\n\
                      refs/tags/v1 3333 refs/tags/v1 0000\n";
         assert_eq!(pushed_branches(input).collect::<Vec<_>>(), ["feature/a"]);
+    }
+
+    #[test]
+    fn reflog_entry_yields_sha_and_unix_time() {
+        assert_eq!(
+            parse_reflog_entry("abc123 refs/remotes/origin/feature/a@{1797356997}"),
+            Some(("abc123", 1797356997))
+        );
+        assert_eq!(parse_reflog_entry("abc123 origin/a@{now}"), None);
     }
 
     #[test]

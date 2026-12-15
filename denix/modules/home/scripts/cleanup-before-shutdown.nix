@@ -23,11 +23,6 @@ pkgs.writeShellApplication {
         | .type]
       | last == "user.message"'
 
-    session_events() {
-      local locks=("$HOME"/.copilot/session-state/*/"inuse.$1.lock")
-      [ "''${#locks[@]}" -eq 1 ] && printf '%s\n' "$(dirname "''${locks[0]}")/events.jsonl"
-    }
-
     for socket in "$XDG_RUNTIME_DIR"/kitty-cpu-*; do
       kitty_at=(kitty @ --to "unix:$socket")
       windows=$("''${kitty_at[@]}" ls 2>/dev/null) || continue
@@ -37,12 +32,15 @@ pkgs.writeShellApplication {
       done
 
       while read -r window pid; do
-        events=$(session_events "$pid") || continue
-        if jq -n -e "$has_uncompacted_messages" "$events" >/dev/null; then
-          echo "compacting copilot $pid ($events)"
-          "''${kitty_at[@]}" send-text --match "id:$window" /compact
-          "''${kitty_at[@]}" send-key --match "id:$window" enter
-        fi
+        for lock in "$HOME"/.copilot/session-state/*/"inuse.$pid.lock"; do
+          events=''${lock%/*}/events.jsonl
+          if jq -n -e "$has_uncompacted_messages" "$events" >/dev/null; then
+            echo "compacting copilot $pid ($events)"
+            "''${kitty_at[@]}" send-text --match "id:$window" /compact
+            "''${kitty_at[@]}" send-key --match "id:$window" enter
+            break
+          fi
+        done
       done < <(jq -r "$copilot_windows" <<<"$windows")
     done
   '';

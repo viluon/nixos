@@ -4,31 +4,12 @@ delib.module {
 
   options = delib.singleEnableOption false;
 
-  nixos.ifEnabled = {
-    environment.systemPackages = [ pkgs.linux-entra-sso ];
-
-    environment.etc = {
-      "firefox/native-messaging-hosts/linux_entra_sso.json".source = "${pkgs.linux-entra-sso}/lib/mozilla/native-messaging-hosts/linux_entra_sso.json";
-      "opt/chrome/native-messaging-hosts/linux_entra_sso.json".source = "${pkgs.linux-entra-sso}/etc/opt/chrome/native-messaging-hosts/linux_entra_sso.json";
-      "chromium/native-messaging-hosts/linux_entra_sso.json".source = "${pkgs.linux-entra-sso}/etc/chromium/native-messaging-hosts/linux_entra_sso.json";
-    };
-
-    programs.chromium = {
-      enable = true;
-      extensions =
-        let
-          id = builtins.readFile "${pkgs.linux-entra-sso}/chrome/extension-id.txt";
-          expression = "${id};file://${pkgs.linux-entra-sso}/chrome/linux-entra-sso.zip";
-        in
-        [
-          (builtins.replaceStrings [ "\n" ] [ "" ] expression)
-        ];
-    };
-
-    programs.firefox.policies.ExtensionSettings."linux-entra-sso@example.com" = {
+  nixos.ifEnabled.programs.firefox.policies = {
+    Preferences."xpinstall.signatures.required" = false;
+    ExtensionSettings.${pkgs.linux-entra-sso.extensionId} = {
       default_area = "menupanel";
-      install_url = "file://${pkgs.linux-entra-sso}/firefox/linux-entra-sso.xpi";
       installation_mode = "force_installed";
+      install_url = "file://${pkgs.linux-entra-sso}/share/linux-entra-sso/linux-entra-sso.xpi";
       updates_disabled = true;
     };
   };

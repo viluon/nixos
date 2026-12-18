@@ -24,13 +24,7 @@ delib.module {
     {
       programs.virt-manager.enable = true;
 
-      virtualisation.libvirtd = {
-        enable = true;
-        # QEMU 11.1 crashes when it saves an nvme controller whose namespace is a separate device.
-        qemu.package = pkgs.qemu_kvm.overrideAttrs (old: {
-          patches = old.patches or [ ] ++ [ ./qemu-nvme-snapshot.patch ];
-        });
-      };
+      virtualisation.libvirtd.enable = true;
 
       systemd.services.libvirtd.serviceConfig.TimeoutStopSec = 8;
 

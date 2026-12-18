@@ -1,4 +1,4 @@
-{ delib, host, lib, pkgs, ... }:
+{ delib, host, lib, ... }:
 delib.module {
   name = "home.misc";
 
@@ -6,10 +6,6 @@ delib.module {
 
   home.ifEnabled = {
     home.file = {
-      ".mozilla/native-messaging-hosts/linux_entra_sso.json".source =
-        "${pkgs.linux-entra-sso}/firefox/linux_entra_sso.json";
-      ".config/chromium/NativeMessagingHosts/linux_entra_sso.json".source =
-        "${pkgs.linux-entra-sso}/chrome/linux_entra_sso.json";
       ".config/wireshark/plugins/websocket-protobuf.lua".source =
         ./wireshark/plugins/websocket-protobuf.lua;
     };

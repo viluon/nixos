@@ -5,7 +5,10 @@ in
 delib.module {
   name = "desktop.niri";
 
-  options = delib.singleEnableOption host.isLaptop;
+  options.desktop.niri = with delib; {
+    enable = boolOption host.isLaptop;
+    terminalDirectory = strOption "~/nixos";
+  };
 
   nixos.ifEnabled = {
     nixpkgs.overlays = [ niri.overlays.niri ];

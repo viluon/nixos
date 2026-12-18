@@ -1,0 +1,29 @@
+diff --git a/hw/nvme/ns.c b/hw/nvme/ns.c
+index 7f0f9ac..bec2e40 100644
+--- a/hw/nvme/ns.c
++++ b/hw/nvme/ns.c
+@@ -1001,8 +1001,9 @@ typedef struct TmpNvmeNamespace {
+ static bool nvme_ns_tmp_pre_save(void *opaque, Error **errp)
+ {
+     struct TmpNvmeNamespace *tns = opaque;
++    BlockBackend *blk = tns->parent->blkconf.blk;
+ 
+-    tns->enable_write_cache = blk_enable_write_cache(tns->parent->blkconf.blk);
++    tns->enable_write_cache = blk && blk_enable_write_cache(blk);
+ 
+     return true;
+ }
+@@ -1010,9 +1011,11 @@ static bool nvme_ns_tmp_pre_save(void *opaque, Error **errp)
+ static bool nvme_ns_tmp_post_load(void *opaque, int version_id, Error **errp)
+ {
+     struct TmpNvmeNamespace *tns = opaque;
++    BlockBackend *blk = tns->parent->blkconf.blk;
+ 
+-    blk_set_enable_write_cache(tns->parent->blkconf.blk,
+-                               tns->enable_write_cache);
++    if (blk) {
++        blk_set_enable_write_cache(blk, tns->enable_write_cache);
++    }
+ 
+     return true;
+ }

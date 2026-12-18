@@ -40,6 +40,6 @@
   {
     app-id = "nixos";
     workspace = "vs-code";
-    command = [ "kitty" "--app-id=nixos" "--override=font_size=14" "--working-directory=~/nixos" ];
+    command = [ "kitty" "--app-id=nixos" "--override=font_size=14" "--working-directory=${osConfig.myconfig.desktop.niri.terminalDirectory}" ];
   }
 ]

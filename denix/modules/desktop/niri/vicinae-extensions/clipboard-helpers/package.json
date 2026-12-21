@@ -24,9 +24,9 @@
     "dev": "vici develop"
   },
   "dependencies": {
-    "@vicinae/api": "^0.31.0"
+    "@vicinae/api": "^0.31.2"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

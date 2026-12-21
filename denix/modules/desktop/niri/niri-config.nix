@@ -125,6 +125,10 @@ with config.lib.niri.actions; {
         block-out-from = "screencast";
       }
       {
+        matches = [{ app-id = "^virt-manager$"; }];
+        open-on-workspace = "virt-manager";
+      }
+      {
         matches = [{ app-id = "md.Obsidian"; at-startup = true; }];
         open-on-workspace = "obsidian";
         open-maximized = true;
